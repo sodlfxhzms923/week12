@@ -53,6 +53,14 @@ class Cart {
 
         this.items.splice(index, 1);
     }
+
+    updateQuantity(id, quantity) {
+        this.validateQuantity(quantity);
+
+        const index = this.requireItemIndex(id);
+
+        this.items[index].quantity = quantity;
+    }
 }
 
 module.exports = Cart;
