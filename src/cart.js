@@ -66,14 +66,15 @@ class Cart {
         item.quantity = quantity;
     }
 
+    getItemTotal(item) {
+        return item.price * item.quantity;
+    }
+
     getSubtotal() {
-        let total = 0;
-
-        for (const item of this.items) {
-            total += item.price * item.quantity;
-        }
-
-        return total;
+        return this.items.reduce(
+            (total, item) => total + this.getItemTotal(item),
+            0
+        );
     }
 }
 
