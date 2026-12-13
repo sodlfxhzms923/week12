@@ -65,6 +65,16 @@ class Cart {
 
         item.quantity = quantity;
     }
+
+    getSubtotal() {
+        let total = 0;
+
+        for (const item of this.items) {
+            total += item.price * item.quantity;
+        }
+
+        return total;
+    }
 }
 
 module.exports = Cart;
