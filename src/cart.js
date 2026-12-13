@@ -1,5 +1,5 @@
-const FREE_SHIPPING_THRESHOLD = 50000;
-const STANDARD_SHIPPING_FEE = 3000;
+const validators = require('./validators');
+const shipping = require('./shipping');
 
 class Cart {
     constructor() {
@@ -7,22 +7,15 @@ class Cart {
     }
 
     validatePrice(price) {
-        if (!Number.isFinite(price) || price < 0) {
-            throw new Error('Invalid price');
-        }
+        validators.validatePrice(price);
     }
 
     validateQuantity(quantity) {
-        if (!Number.isInteger(quantity) || quantity <= 0) {
-            throw new Error('Invalid quantity');
-        }
+        validators.validateQuantity(quantity);
     }
 
     validateDiscountRate(rate) {
-        if (!Number.isFinite(rate) ||
-            rate < 0 || rate > 100) {
-            throw new Error('Invalid discount rate');
-        }
+        validators.validateDiscountRate(rate);
     }
 
     findItem(id) {
@@ -100,17 +93,16 @@ class Cart {
     }
 
     qualifiesForFreeShipping() {
-        return this.getSubtotal() >=
-            FREE_SHIPPING_THRESHOLD;
+        return shipping.qualifiesForFreeShipping(
+            this.getSubtotal()
+        );
     }
 
     getShippingFee() {
-        if (this.isEmpty() ||
-            this.qualifiesForFreeShipping()) {
-            return 0;
-        }
-
-        return STANDARD_SHIPPING_FEE;
+        return shipping.calculateShippingFee(
+            this.isEmpty(),
+            this.getSubtotal()
+        );
     }
 
     getFinalTotal(rate = 0) {
