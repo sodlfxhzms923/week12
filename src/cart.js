@@ -15,6 +15,13 @@ class Cart {
         }
     }
 
+    validateDiscountRate(rate) {
+        if (!Number.isFinite(rate) ||
+            rate < 0 || rate > 100) {
+            throw new Error('Invalid discount rate');
+        }
+    }
+
     findItem(id) {
         return this.items.find(item => item.id === id);
     }
@@ -78,15 +85,11 @@ class Cart {
     }
 
     getDiscountedTotal(rate) {
-        if (!Number.isFinite(rate) ||
-            rate < 0 || rate > 100) {
-            throw new Error('Invalid discount rate');
-        }
+        this.validateDiscountRate(rate);
 
-        const subtotal = this.getSubtotal();
-        const discountedTotal = subtotal * (1 - rate / 100);
-
-        return Math.round(discountedTotal);
+        return Math.round(
+            this.getSubtotal() * (1 - rate / 100)
+        );
     }
 }
 
