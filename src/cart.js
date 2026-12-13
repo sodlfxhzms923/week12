@@ -76,6 +76,18 @@ class Cart {
             0
         );
     }
+
+    getDiscountedTotal(rate) {
+        if (!Number.isFinite(rate) ||
+            rate < 0 || rate > 100) {
+            throw new Error('Invalid discount rate');
+        }
+
+        const subtotal = this.getSubtotal();
+        const discountedTotal = subtotal * (1 - rate / 100);
+
+        return Math.round(discountedTotal);
+    }
 }
 
 module.exports = Cart;
