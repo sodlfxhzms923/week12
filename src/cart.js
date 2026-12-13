@@ -3,18 +3,27 @@ class Cart {
         this.items = [];
     }
 
-    addItem(id, price, quantity) {
+    validatePrice(price) {
         if (!Number.isFinite(price) || price < 0) {
             throw new Error('Invalid price');
         }
+    }
 
+    validateQuantity(quantity) {
         if (!Number.isInteger(quantity) || quantity <= 0) {
             throw new Error('Invalid quantity');
         }
+    }
 
-        const existingItem = this.items.find(
-            item => item.id === id
-        );
+    findItem(id) {
+        return this.items.find(item => item.id === id);
+    }
+
+    addItem(id, price, quantity) {
+        this.validatePrice(price);
+        this.validateQuantity(quantity);
+
+        const existingItem = this.findItem(id);
 
         if (existingItem) {
             existingItem.quantity += quantity;
