@@ -1,7 +1,13 @@
-class Cart {
-    constructor() {
-        this.items = [];
-    }
-}
+const Cart = require('../src/cart');
 
-module.exports = Cart;
+describe('Shopping Cart', () => {
+    let cart;
+
+    beforeEach(() => {
+        cart = new Cart();
+    });
+
+    test('New cart is empty', () => {
+        expect(cart.items).toEqual([]);
+    });
+});
