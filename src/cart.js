@@ -35,6 +35,18 @@ class Cart {
             });
         }
     }
+
+    removeItem(id) {
+        const index = this.items.findIndex(
+            item => item.id === id
+        );
+
+        if (index === -1) {
+            throw new Error('Product not found');
+        }
+
+        this.items.splice(index, 1);
+    }
 }
 
 module.exports = Cart;
