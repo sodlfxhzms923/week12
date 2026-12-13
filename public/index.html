@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Shopping Cart</title>
+
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+        }
+
+        button, input, select {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        input {
+            width: 70px;
+        }
+
+        .summary {
+            display: flex;
+            justify-content: space-between;
+            margin: 12px 0;
+        }
+
+        .item {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 0;
+        }
+
+        #finalTotal {
+            color: #2563eb;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        #message {
+            color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Shopping Cart</h1>
+
+<div class="card">
+    <h2>상품 추가</h2>
+
+    <select id="product">
+        <option value="book">책 - 15,000원</option>
+        <option value="pen">펜 - 1,000원</option>
+        <option value="note">노트 - 3,000원</option>
+    </select>
+
+    <input id="quantity" type="number"
+           min="1" step="1" value="1">
+
+    <button id="addButton">추가</button>
+
+    <p id="message"></p>
+</div>
+
+<div class="card">
+    <h2>장바구니</h2>
+    <div id="items"></div>
+</div>
+
+<div class="card">
+    <h2>할인 적용</h2>
+
+    <input id="discount" type="number"
+           min="0" max="100" value="0">
+
+    %
+
+    <button id="discountButton">할인 적용</button>
+</div>
+
+<div class="card">
+    <h2>결제 금액</h2>
+
+    <div class="summary">
+        <span>상품 총액</span>
+        <span id="subtotal">0원</span>
+    </div>
+
+    <div class="summary">
+        <span>할인 금액</span>
+        <span id="discountAmount">0원</span>
+    </div>
+
+    <div class="summary">
+        <span>배송비</span>
+        <span id="shippingFee">0원</span>
+    </div>
+
+    <hr>
+
+    <div class="summary">
+        <strong>최종 결제 금액</strong>
+        <span id="finalTotal">0원</span>
+    </div>
+</div>
+
+<script>
+    const names = {
+        book: '책',
+        pen: '펜',
+        note: '노트'
+    };
+
+    function money(value) {
+        return value.toLocaleString('ko-KR') + '원';
+    }
+
+    function render(data) {
+        const items = document.getElementById('items');
+
+        items.replaceChildren();
+
+        if (data.items.length === 0) {
+            items.textContent = '장바구니가 비어 있습니다.';
+        }
+
+        for (const item of data.items) {
+            const row = document.createElement('div');
+            row.className = 'item';
+
+            const label = document.createElement('p');
+
+            label.textContent =
+                `${names[item.id]} × ${item.quantity} ` +
+                `= ${money(item.price * item.quantity)}`;
+
+            const quantity = document.createElement('input');
+            quantity.type = 'number';
+            quantity.min = '1';
+            quantity.step = '1';
+            quantity.value = item.quantity;
+
+            const update = document.createElement('button');
+            update.textContent = '수량 변경';
+
+            update.onclick = () => change({
+                action: 'update',
+                id: item.id,
+                quantity: Number(quantity.value)
+            });
+
+            const remove = document.createElement('button');
+            remove.textContent = '삭제';
+
+            remove.onclick = () => change({
+                action: 'remove',
+                id: item.id
+            });
+
+            row.append(label, quantity, update, remove);
+            items.appendChild(row);
+        }
+
+        document.getElementById('subtotal').textContent =
+            money(data.subtotal);
+
+        document.getElementById('discountAmount').textContent =
+            money(data.subtotal - data.discountedTotal);
+
+        document.getElementById('shippingFee').textContent =
+            money(data.shippingFee);
+
+        document.getElementById('finalTotal').textContent =
+            money(data.finalTotal);
+    }
+
+    async function change(data) {
+        const message = document.getElementById('message');
+
+        try {
+            const response = await fetch('/api/cart', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error);
+            }
+
+            render(result);
+            message.textContent = '';
+
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    }
+
+    document.getElementById('addButton').onclick = () => {
+        change({
+            action: 'add',
+            id: document.getElementById('product').value,
+            quantity: Number(
+                document.getElementById('quantity').value
+            )
+        });
+    };
+
+    document.getElementById('discountButton').onclick = () => {
+        change({
+            action: 'discount',
+            rate: Number(
+                document.getElementById('discount').value
+            )
+        });
+    };
+
+    fetch('/api/cart')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('API connection failed');
+            }
+
+            return response.json();
+        })
+        .then(render)
+        .catch(error => {
+            document.getElementById('message').textContent =
+                error.message;
+        });
+</script>
+
+</body>
+</html>
