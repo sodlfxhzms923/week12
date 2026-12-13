@@ -35,17 +35,47 @@ describe('Shopping Cart', () => {
         test('Rejects negative prices', () => {
             expect(() => {
                 cart.addItem('book', -1000, 1);
-            }).toThrow();
+            }).toThrow('Invalid price');
         });
 
         test('Rejects invalid quantities', () => {
             expect(() => {
                 cart.addItem('book', 15000, 0);
-            }).toThrow();
+            }).toThrow('Invalid quantity');
 
             expect(() => {
                 cart.addItem('book', 15000, 1.5);
-            }).toThrow();
+            }).toThrow('Invalid quantity');
+        });
+    });
+
+    describe('Remove product', () => {
+        test('Removes an existing product', () => {
+            cart.addItem('book', 15000, 2);
+            cart.removeItem('book');
+
+            expect(cart.items).toEqual([]);
+        });
+
+        test('Preserves other products', () => {
+            cart.addItem('book', 15000, 2);
+            cart.addItem('pen', 1000, 3);
+
+            cart.removeItem('book');
+
+            expect(cart.items).toEqual([
+                {
+                    id: 'pen',
+                    price: 1000,
+                    quantity: 3
+                }
+            ]);
+        });
+
+        test('Rejects removal of nonexistent product', () => {
+            expect(() => {
+                cart.removeItem('unknown');
+            }).toThrow('Product not found');
         });
     });
 });
