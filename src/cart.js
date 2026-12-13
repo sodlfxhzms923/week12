@@ -91,6 +91,30 @@ class Cart {
             this.getSubtotal() * (1 - rate / 100)
         );
     }
+
+    getShippingFee() {
+        if (this.items.length === 0) {
+            return 0;
+        }
+
+        const subtotal = this.getSubtotal();
+
+        if (subtotal >= 50000) {
+            return 0;
+        }
+
+        return 3000;
+    }
+
+    getFinalTotal(rate = 0) {
+        const discountedTotal =
+            this.getDiscountedTotal(rate);
+
+        const shippingFee =
+            this.getShippingFee();
+
+        return discountedTotal + shippingFee;
+    }
 }
 
 module.exports = Cart;
