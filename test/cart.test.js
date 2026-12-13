@@ -116,4 +116,39 @@ describe('Shopping Cart', () => {
             }).toThrow('Product not found');
         });
     });
+
+    describe('Calculate subtotal', () => {
+        test('Returns zero for an empty cart', () => {
+            expect(cart.getSubtotal()).toBe(0);
+        });
+
+        test('Calculates subtotal for one product', () => {
+            cart.addItem('book', 15000, 2);
+
+            expect(cart.getSubtotal()).toBe(30000);
+        });
+
+        test('Calculates subtotal for multiple products', () => {
+            cart.addItem('book', 15000, 2);
+            cart.addItem('pen', 1000, 3);
+
+            expect(cart.getSubtotal()).toBe(33000);
+        });
+
+        test('Recalculates subtotal after quantity update', () => {
+            cart.addItem('book', 15000, 2);
+            cart.updateQuantity('book', 4);
+
+            expect(cart.getSubtotal()).toBe(60000);
+        });
+
+        test('Recalculates subtotal after product removal', () => {
+            cart.addItem('book', 15000, 2);
+            cart.addItem('pen', 1000, 3);
+
+            cart.removeItem('book');
+
+            expect(cart.getSubtotal()).toBe(3000);
+        });
+    });
 });
