@@ -1,0 +1,32 @@
+{
+  "name": "week12",
+  "version": "1.0.0",
+  "description": "Shopping Cart TDD and Automated Testing",
+  "main": "src/cart.js",
+  "scripts": {
+    "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage"
+  },
+  "devDependencies": {
+    "jest": "29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/test/**/*.test.js"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.js"
+    ],
+    "coverageDirectory": "coverage",
+    "coverageReporters": [
+      "text",
+      "html",
+      "json-summary"
+    ]
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}
