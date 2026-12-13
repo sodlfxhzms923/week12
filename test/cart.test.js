@@ -1,4 +1,4 @@
-const Cart = require('../src/cart');
+ const Cart = require('../src/cart');
 
 describe('Shopping Cart', () => {
     let cart;
@@ -195,6 +195,74 @@ describe('Shopping Cart', () => {
             cart.getDiscountedTotal(10);
 
             expect(cart.getSubtotal()).toBe(30000);
+        });
+    });
+
+    describe('Calculate shipping and final total', () => {
+        test('Returns zero shipping for an empty cart', () => {
+            expect(cart.getShippingFee()).toBe(0);
+        });
+
+        test('Charges standard shipping below threshold', () => {
+            cart.addItem('book', 15000, 2);
+
+            expect(cart.getShippingFee()).toBe(3000);
+        });
+
+        test('Charges shipping just below free shipping threshold', () => {
+            cart.addItem('product', 49999, 1);
+
+            expect(cart.getShippingFee()).toBe(3000);
+        });
+
+        test('Provides free shipping at exact threshold', () => {
+            cart.addItem('product', 50000, 1);
+
+            expect(cart.getShippingFee()).toBe(0);
+        });
+
+        test('Provides free shipping above threshold', () => {
+            cart.addItem('book', 15000, 4);
+
+            expect(cart.getShippingFee()).toBe(0);
+        });
+
+        test('Recalculates shipping after quantity update', () => {
+            cart.addItem('book', 15000, 4);
+
+            expect(cart.getShippingFee()).toBe(0);
+
+            cart.updateQuantity('book', 2);
+
+            expect(cart.getShippingFee()).toBe(3000);
+        });
+
+        test('Calculates final total with discount and shipping', () => {
+            cart.addItem('book', 15000, 2);
+
+            expect(cart.getFinalTotal(10)).toBe(30000);
+        });
+
+        test('Uses subtotal before discount for free shipping', () => {
+            cart.addItem('product', 50000, 1);
+
+            expect(cart.getFinalTotal(20)).toBe(40000);
+        });
+
+        test('Calculates final total without discount', () => {
+            cart.addItem('book', 15000, 2);
+
+            expect(cart.getFinalTotal()).toBe(33000);
+        });
+
+        test('Returns zero final total for an empty cart', () => {
+            expect(cart.getFinalTotal()).toBe(0);
+        });
+
+        test('Rejects invalid discount in final total', () => {
+            expect(() => {
+                cart.getFinalTotal(101);
+            }).toThrow('Invalid discount rate');
         });
     });
 });
