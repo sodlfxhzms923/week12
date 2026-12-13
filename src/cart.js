@@ -31,6 +31,10 @@ class Cart {
         return index;
     }
 
+    requireItem(id) {
+        return this.items[this.requireItemIndex(id)];
+    }
+
     addItem(id, price, quantity) {
         this.validatePrice(price);
         this.validateQuantity(quantity);
@@ -57,9 +61,9 @@ class Cart {
     updateQuantity(id, quantity) {
         this.validateQuantity(quantity);
 
-        const index = this.requireItemIndex(id);
+        const item = this.requireItem(id);
 
-        this.items[index].quantity = quantity;
+        item.quantity = quantity;
     }
 }
 
