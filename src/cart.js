@@ -1,3 +1,6 @@
+const FREE_SHIPPING_THRESHOLD = 50000;
+const STANDARD_SHIPPING_FEE = 3000;
+
 class Cart {
     constructor() {
         this.items = [];
@@ -92,28 +95,27 @@ class Cart {
         );
     }
 
+    isEmpty() {
+        return this.items.length === 0;
+    }
+
+    qualifiesForFreeShipping() {
+        return this.getSubtotal() >=
+            FREE_SHIPPING_THRESHOLD;
+    }
+
     getShippingFee() {
-        if (this.items.length === 0) {
+        if (this.isEmpty() ||
+            this.qualifiesForFreeShipping()) {
             return 0;
         }
 
-        const subtotal = this.getSubtotal();
-
-        if (subtotal >= 50000) {
-            return 0;
-        }
-
-        return 3000;
+        return STANDARD_SHIPPING_FEE;
     }
 
     getFinalTotal(rate = 0) {
-        const discountedTotal =
-            this.getDiscountedTotal(rate);
-
-        const shippingFee =
+        return this.getDiscountedTotal(rate) +
             this.getShippingFee();
-
-        return discountedTotal + shippingFee;
     }
 }
 
