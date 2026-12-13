@@ -151,4 +151,50 @@ describe('Shopping Cart', () => {
             expect(cart.getSubtotal()).toBe(3000);
         });
     });
+
+    describe('Apply discount', () => {
+        test('Applies a ten percent discount', () => {
+            cart.addItem('book', 15000, 2);
+
+            expect(cart.getDiscountedTotal(10)).toBe(27000);
+        });
+
+        test('Preserves subtotal with zero discount', () => {
+            cart.addItem('book', 15000, 2);
+
+            expect(cart.getDiscountedTotal(0)).toBe(30000);
+        });
+
+        test('Returns zero with full discount', () => {
+            cart.addItem('book', 15000, 2);
+
+            expect(cart.getDiscountedTotal(100)).toBe(0);
+        });
+
+        test('Returns zero for an empty cart', () => {
+            expect(cart.getDiscountedTotal(10)).toBe(0);
+        });
+
+        test('Rejects invalid discount rates', () => {
+            for (const rate of [-1, 101, NaN, Infinity, '10']) {
+                expect(() => {
+                    cart.getDiscountedTotal(rate);
+                }).toThrow('Invalid discount rate');
+            }
+        });
+
+        test('Rounds discounted total to the nearest won', () => {
+            cart.addItem('pen', 999, 1);
+
+            expect(cart.getDiscountedTotal(10)).toBe(899);
+        });
+
+        test('Discount does not modify original subtotal', () => {
+            cart.addItem('book', 15000, 2);
+
+            cart.getDiscountedTotal(10);
+
+            expect(cart.getSubtotal()).toBe(30000);
+        });
+    });
 });
