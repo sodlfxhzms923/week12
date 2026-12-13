@@ -4,11 +4,14 @@
   "description": "Shopping Cart TDD and Automated Testing",
   "main": "src/cart.js",
   "scripts": {
+    "start": "node server.js",
     "test": "jest --runInBand",
-    "test:coverage": "jest --runInBand --coverage"
+    "test:coverage": "jest --runInBand --coverage",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "jest": "29.7.0"
+    "jest": "29.7.0",
+    "@playwright/test": "1.56.1"
   },
   "jest": {
     "testEnvironment": "node",
