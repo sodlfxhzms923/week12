@@ -78,4 +78,42 @@ describe('Shopping Cart', () => {
             }).toThrow('Product not found');
         });
     });
+
+    describe('Update quantity', () => {
+        test('Updates product quantity', () => {
+            cart.addItem('book', 15000, 2);
+
+            cart.updateQuantity('book', 5);
+
+            expect(cart.items[0].quantity).toBe(5);
+        });
+
+        test('Preserves other product quantities', () => {
+            cart.addItem('book', 15000, 2);
+            cart.addItem('pen', 1000, 3);
+
+            cart.updateQuantity('book', 4);
+
+            expect(cart.items[0].quantity).toBe(4);
+            expect(cart.items[1].quantity).toBe(3);
+        });
+
+        test('Rejects invalid updated quantities', () => {
+            cart.addItem('book', 15000, 2);
+
+            for (const quantity of [0, -1, 1.5]) {
+                expect(() => {
+                    cart.updateQuantity('book', quantity);
+                }).toThrow('Invalid quantity');
+            }
+
+            expect(cart.items[0].quantity).toBe(2);
+        });
+
+        test('Rejects update of nonexistent product', () => {
+            expect(() => {
+                cart.updateQuantity('unknown', 3);
+            }).toThrow('Product not found');
+        });
+    });
 });
