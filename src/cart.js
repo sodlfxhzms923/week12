@@ -19,6 +19,18 @@ class Cart {
         return this.items.find(item => item.id === id);
     }
 
+    requireItemIndex(id) {
+        const index = this.items.findIndex(
+            item => item.id === id
+        );
+
+        if (index === -1) {
+            throw new Error('Product not found');
+        }
+
+        return index;
+    }
+
     addItem(id, price, quantity) {
         this.validatePrice(price);
         this.validateQuantity(quantity);
@@ -37,13 +49,7 @@ class Cart {
     }
 
     removeItem(id) {
-        const index = this.items.findIndex(
-            item => item.id === id
-        );
-
-        if (index === -1) {
-            throw new Error('Product not found');
-        }
+        const index = this.requireItemIndex(id);
 
         this.items.splice(index, 1);
     }
